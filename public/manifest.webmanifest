@@ -1,0 +1,11 @@
+{
+  "name": "RouteSphere Driver",
+  "short_name": "RouteSphere",
+  "description": "Larkfield Logistics driver app — today's stops, navigation and proof of delivery.",
+  "start_url": "/driver",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#060c18",
+  "theme_color": "#060c18",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

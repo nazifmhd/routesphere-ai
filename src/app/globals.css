@@ -1,0 +1,234 @@
+@import "tailwindcss" source("..");
+
+/* RouteSphere design tokens — a dark, map-first operations console.
+   Deep navy canvas, cyan primary for live routes, orange for exceptions.
+   `.theme-light` re-maps the same tokens for the customer portal and public tracking. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #060c18;
+  --color-paper-2: #0d1729;
+  --color-card: #0b1424;
+  --color-raised: #111d33;
+  --color-field: #0a1322;
+  --color-ink: #e7eef9;
+  --color-ink-2: #a7b4ca;
+  --color-ink-3: #6d7c96;
+  --color-line: #1c2a43;
+  --color-line-2: #152137;
+  --color-nav: #040913;
+  --color-nav-2: #0c1526;
+  --color-map: #071122;
+  --color-map-2: #0c1a31;
+
+  --color-brand: var(--brand, #22d3ee);
+  --color-brand-600: color-mix(in oklab, var(--brand, #22d3ee) 86%, white);
+  --color-brand-ink: #03202a;
+  --color-brand-soft: color-mix(in oklab, var(--brand, #22d3ee) 15%, transparent);
+  --color-brand-tint: color-mix(in oklab, var(--brand, #22d3ee) 7%, transparent);
+  --color-accent: var(--accent, #fb923c);
+  --color-accent-soft: color-mix(in oklab, var(--accent, #fb923c) 16%, transparent);
+  --color-accent-ink: #2a1203;
+
+  /* Status semantics (text colours tuned for a dark surface) */
+  --color-lime: #a3e635;
+  --color-lime-soft: rgb(163 230 53 / 0.13);
+  --color-mint: #34d399;
+  --color-mint-soft: rgb(52 211 153 / 0.13);
+  --color-amber: #fbbf24;
+  --color-amber-soft: rgb(251 191 36 / 0.13);
+  --color-rose: #fb7185;
+  --color-rose-soft: rgb(251 113 133 / 0.14);
+  --color-violet: #a78bfa;
+  --color-violet-soft: rgb(167 139 250 / 0.14);
+  --color-sky: #60a5fa;
+  --color-sky-soft: rgb(96 165 250 / 0.14);
+  --color-slate: #94a3b8;
+  --color-slate-soft: rgb(148 163 184 / 0.12);
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -16px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 24px 60px -18px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.05);
+  --shadow-lift: 0 10px 28px -12px color-mix(in oklab, var(--brand, #22d3ee) 60%, transparent);
+
+  --animate-rise: rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 200ms ease both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-slide-in: slide-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.theme-light {
+  color-scheme: light;
+  --color-paper: #f4f7fb;
+  --color-paper-2: #e9eef6;
+  --color-card: #ffffff;
+  --color-raised: #ffffff;
+  --color-field: #ffffff;
+  --color-ink: #0b1526;
+  --color-ink-2: #3f4d66;
+  --color-ink-3: #6f7d95;
+  --color-line: #dfe6f0;
+  --color-line-2: #ebf0f6;
+  --color-brand: #0891b2;
+  --color-brand-600: #0e7490;
+  --color-brand-ink: #ffffff;
+  --color-brand-soft: #e0f6fb;
+  --color-brand-tint: #f0fbfd;
+  --color-accent: #f97316;
+  --color-accent-soft: #ffedd5;
+  --color-lime: #4d7c0f;
+  --color-lime-soft: #ecfccb;
+  --color-mint: #047857;
+  --color-mint-soft: #d1fae5;
+  --color-amber: #b45309;
+  --color-amber-soft: #fef3c7;
+  --color-rose: #be123c;
+  --color-rose-soft: #ffe4e6;
+  --color-violet: #6d28d9;
+  --color-violet-soft: #ede9fe;
+  --color-sky: #0369a1;
+  --color-sky-soft: #e0f2fe;
+  --color-slate: #64748b;
+  --color-slate-soft: #eef1f6;
+  --shadow-card: 0 1px 2px rgb(11 21 38 / 0.05), 0 6px 18px -10px rgb(11 21 38 / 0.16);
+  --shadow-pop: 0 18px 48px -16px rgb(11 21 38 / 0.32), 0 2px 6px rgb(11 21 38 / 0.06);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+@keyframes ping-ring {
+  0% { r: 4; opacity: 0.9; }
+  100% { r: 16; opacity: 0; }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-brand) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.font-display {
+  letter-spacing: -0.025em;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-paper-2) 0px, var(--color-raised) 120px, var(--color-paper-2) 240px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 0.5rem;
+}
+
+.dot-live {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+.nav-scroll {
+  scrollbar-width: none;
+}
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.canvas-wash {
+  background-image:
+    radial-gradient(circle at 8% 0%, color-mix(in oklab, var(--color-brand) 10%, transparent), transparent 40%),
+    radial-gradient(circle at 96% 4%, color-mix(in oklab, var(--color-accent) 7%, transparent), transparent 34%);
+}
+
+.grid-lines {
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.ping {
+  animation: ping-ring 1.8s ease-out infinite;
+}
+
+.route-live {
+  stroke-dasharray: 6 6;
+  animation: dash 1.2s linear infinite;
+}
+
+.prose-answer p + p {
+  margin-top: 0.55rem;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"],
+input[type="checkbox"] {
+  accent-color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header, aside, .no-print { display: none !important; }
+  body { background: white; color: black; }
+  main { padding: 0 !important; }
+}
