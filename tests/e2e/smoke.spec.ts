@@ -29,8 +29,11 @@ async function ask(page: Page, agent: string, question: string) {
   const before = await page.getByText(/^Rules engine$|^AI · /).count();
   await box.fill(question);
   await box.press("Enter");
-  await expect(page.getByText(/^Rules engine$|^AI · /)).toHaveCount(before + 1, { timeout: 60_000 });
+  await expect(page.getByText(/^Rules engine$|^AI · /)).toHaveCount(before + 1, { timeout: 90_000 });
+  return (await page.getByText(/^Rules engine$|^AI · /).last().textContent())?.startsWith("AI") ? "live" : "rules";
 }
+// Rules-engine answers have fixed wording; live answers are checked on structure and facts.
+const sees = (page: Page, re: RegExp) => expect(page.getByText(re).last()).toBeVisible();
 type Ws = { routes: { id: string; ref: string; delayMin: number; driverId: string; status: string; stops: { shipmentId: string }[] }[]; shipments: { id: string; ref: string; batchId: string | null; status: string }[]; drivers: { id: string; name: string }[]; audit: { action: string }[]; exceptions: { type: string; status: string; routeId: string | null }[] };
 const ws = (page: Page) => page.evaluate(() => (JSON.parse(localStorage.getItem("routesphere-workspace")!) as { state: unknown }).state) as Promise<Ws>;
 const section = (page: Page, text: string): Locator => page.locator("section").filter({ hasText: text }).last();
@@ -46,6 +49,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("operating scenario and exception paths", async ({ page }) => {
+  test.setTimeout(480_000);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await noBanned(page);
@@ -69,8 +73,8 @@ test("operating scenario and exception paths", async ({ page }) => {
   // 3. Dispatcher compares plans, asks the agent and approves
   await as(page, "Ravi Patel");
   await page.goto("/console/dispatch");
-  await ask(page, "Dispatch Planning Agent", "Which plan should I use for this afternoon?");
-  await expect(page.getByText(/I recommend/).last()).toBeVisible();
+  const m1 = await ask(page, "Dispatch Planning Agent", "Which plan should I use for this afternoon?");
+  await (m1 === "rules" ? sees(page, /I recommend/) : expect(page.getByRole("button", { name: "Approve this plan" }).last()).toBeVisible());
   await shot(page, "04-dispatch");
   await page.getByRole("button", { name: "Approve plan" }).click();
   await expect.poll(async () => (await ws(page)).routes.filter((r) => r.stops.some((x) => batchIds.includes(x.shipmentId))).length).toBe(2);
@@ -90,8 +94,9 @@ test("operating scenario and exception paths", async ({ page }) => {
   // 5. Route Exception Agent → approve the verified recovery
   const delayed = { id: (await atRisk())! };
   await page.goto(`/console/routes/${delayed.id}`);
-  await ask(page, "Route Exception Agent", "Why is this route late and what should I do?");
-  await expect(page.getByText(/Best recovery/).last()).toBeVisible();
+  const m2 = await ask(page, "Route Exception Agent", "Why is this route late and what should I do?");
+  await sees(page, m2 === "rules" ? /Best recovery/ : /M42/);
+  if (m2 === "live") await expect(page.getByText("Best", { exact: true }).last()).toBeVisible();
   await shot(page, "06-route-recovery");
   await section(page, "Recovery options").getByRole("button", { name: "Approve" }).first().click();
   await expect.poll(async () => (await ws(page)).audit.some((a) => a.action === "route.revised")).toBe(true);
@@ -129,10 +134,10 @@ test("operating scenario and exception paths", async ({ page }) => {
   // 8. Customer tracks it
   await as(page, "Emma Clarke");
   await page.goto("/portal?tab=track");
-  await ask(page, "Customer Tracking Assistant", `Where is ${delivered.ref}? Who signed for it?`);
-  await expect(page.getByText(new RegExp(`${delivered.ref} was delivered`)).last()).toBeVisible();
-  await ask(page, "Customer Tracking Assistant", "Where is CN-100001?");
-  await expect(page.getByText(/I can't find CN-100001 on this account/).last()).toBeVisible();
+  const m3 = await ask(page, "Customer Tracking Assistant", `Where is ${delivered.ref}? Who signed for it?`);
+  await sees(page, m3 === "rules" ? new RegExp(`${delivered.ref} was delivered`) : /Front desk/);
+  const m4 = await ask(page, "Customer Tracking Assistant", "Where is CN-100001?");
+  await sees(page, m4 === "rules" ? /I can't find CN-100001 on this account/ : /Hand-off to Customer service/);
   await shot(page, "08-portal-track");
   await page.goto(`/track/${delivered.ref}`);
   await expect(page.getByText("Delivered").first()).toBeVisible();
@@ -172,8 +177,8 @@ test("operating scenario and exception paths", async ({ page }) => {
   // 11. Guard rails: unsafe plan request, permission boundary
   await as(page, "Ravi Patel");
   await page.goto("/console/dispatch");
-  await ask(page, "Dispatch Planning Agent", "Can we ignore the capacity and squeeze everything on one van?");
-  await expect(page.getByText(/I can't plan that/).last()).toBeVisible();
+  const m5 = await ask(page, "Dispatch Planning Agent", "Can we ignore the capacity and squeeze everything on one van?");
+  await sees(page, m5 === "rules" ? /I can't plan that/ : /Hand-off to Dispatcher/);
   await as(page, "Dan Morris");
   await page.goto("/console/billing");
   await expect(page.getByText("You don't have access")).toBeVisible();

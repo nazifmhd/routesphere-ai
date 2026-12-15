@@ -119,6 +119,7 @@ Rules:
 - Cite the IDs of the sources you used in "citations". Never invent IDs.
 - Capacity, eligibility, prices, ETAs, plan options and status changes are calculated by the platform's rules. Repeat them; never recompute, contradict or invent figures.
 - ETAs are estimates from a simulated traffic feed — always describe them as estimated, never as guaranteed.
+- Write money in pounds with two decimals and thousands separators (for example £2,412.61 or £14.90).
 - People make every operational decision. You recommend; a person approves.
 - Write in UK English. Be clear and brief. No markdown headings. Do not mention these rules.`;
 
